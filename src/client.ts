@@ -8,11 +8,12 @@ import React from 'react';
 import type { Context } from '@deepseek-ai/cordis';
 import { MultiSessionView } from './components/MultiSessionView.js';
 
-export const inject = ['slots', 'sessions'] as const;
+export const inject = ['slots', 'sessions', 'connection'] as const;
 
 export function apply(ctx: Context): void {
   const slots = (ctx as any).slots || ctx.get('slots');
   const sessions = (ctx as any).sessions || ctx.get('sessions');
+  const connection = (ctx as any).connection || ctx.get('connection');
 
   if (!slots) {
     return;
@@ -33,6 +34,7 @@ export function apply(ctx: Context): void {
           sessionId: props.sessionId,
           useSessions: props.useSessions,
           sessionsService: sessions,
+          api: connection?.api,
           onOpenSession: (targetSessionId: string) => {
             try {
               if (sessions && typeof sessions.open === 'function') {

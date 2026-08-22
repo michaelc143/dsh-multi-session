@@ -9,6 +9,7 @@ export interface MultiSessionViewProps {
   sessionId?: SessionId;
   useSessions?: <T = SessionListState>(selector?: (state: SessionListState) => T) => T;
   sessionsService?: any;
+  api?: any;
   onOpenSession?: (id: SessionId) => void;
 }
 
@@ -18,6 +19,7 @@ export function MultiSessionView({
   sessionId,
   useSessions,
   sessionsService,
+  api,
   onOpenSession,
 }: MultiSessionViewProps): React.JSX.Element {
   // Ensure styles are mounted
@@ -135,22 +137,22 @@ export function MultiSessionView({
   return (
     <div className="dsh-multi-session-root">
       {/* Top Mode Bar */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 14px', background: 'var(--dsw-alias-fill-l1, #252528)', borderBottom: '1px solid var(--dsw-alias-border-l2, #333338)', flexShrink: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      <div className="dsh-ms-mode-bar">
+        <div className="dsh-ms-mode-tabs">
           <button
             type="button"
             className={`dsh-ms-filter-btn ${viewMode === 'split-chat' ? 'active' : ''}`}
             onClick={() => setViewMode('split-chat')}
             style={{ fontWeight: 600 }}
           >
-            🪟 Side-by-Side Active Chats
+            Side-by-side
           </button>
           <button
             type="button"
             className={`dsh-ms-filter-btn ${viewMode === 'overview-grid' ? 'active' : ''}`}
             onClick={() => setViewMode('overview-grid')}
           >
-            📊 Sessions Overview ({allSessions.length})
+            Overview · {allSessions.length}
           </button>
         </div>
       </div>
@@ -161,6 +163,7 @@ export function MultiSessionView({
           currentSessionId={sessionId || sessionListState.current}
           allSessions={allSessions}
           sessionsService={sessionsService}
+          api={api}
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', overflow: 'hidden' }}>

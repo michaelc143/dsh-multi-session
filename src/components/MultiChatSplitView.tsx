@@ -6,6 +6,7 @@ export interface MultiChatSplitViewProps {
   currentSessionId?: SessionId;
   allSessions: SessionSummary[];
   sessionsService: any;
+  api?: any;
 }
 
 function getDefaultPaneSessionIds(
@@ -26,6 +27,7 @@ export function MultiChatSplitView({
   currentSessionId,
   allSessions,
   sessionsService,
+  api,
 }: MultiChatSplitViewProps): React.JSX.Element {
   // Array of session IDs assigned to each split pane (default: 2 panes)
   const [paneSessionIds, setPaneSessionIds] = useState<(SessionId | undefined)[]>(() =>
@@ -114,6 +116,7 @@ export function MultiChatSplitView({
             sessionId={sid}
             allSessions={allSessions}
             sessionsService={sessionsService}
+            api={api}
             onSelectSession={(newId) => handleSelectSession(idx, newId)}
             onClosePane={() => handleClosePane(idx)}
             canClose={paneSessionIds.length > 1}
