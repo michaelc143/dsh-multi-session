@@ -1,0 +1,389 @@
+/**
+ * Scoped styles for DSH Multi-Session Plugin using DSH CSS tokens with safe fallbacks
+ */
+
+export const MULTI_SESSION_STYLES = `
+.dsh-multi-session-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--dsw-alias-fill-base, #1e1e20);
+  color: var(--dsw-alias-label-primary, #ffffff);
+  font-family: var(--dsw-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  overflow: hidden;
+}
+
+/* Toolbar */
+.dsh-ms-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--dsw-alias-fill-l1, #252528);
+  border-bottom: 1px solid var(--dsw-alias-border-l2, #333336);
+  flex-shrink: 0;
+}
+
+.dsh-ms-toolbar-left, .dsh-ms-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-ms-search-input {
+  background: var(--dsw-alias-fill-l2, #2c2c30);
+  border: 1px solid var(--dsw-alias-border-l1, #3e3e42);
+  border-radius: 6px;
+  color: var(--dsw-alias-label-primary, #ffffff);
+  padding: 6px 10px;
+  font-size: 13px;
+  outline: none;
+  min-width: 180px;
+  transition: border-color 0.15s ease;
+}
+
+.dsh-ms-search-input:focus {
+  border-color: var(--dsw-accent-primary, #4a90e2);
+}
+
+.dsh-ms-filter-btn {
+  background: var(--dsw-alias-fill-l2, #2c2c30);
+  border: 1px solid var(--dsw-alias-border-l2, #38383c);
+  color: var(--dsw-alias-label-secondary, #cccccc);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+}
+
+.dsh-ms-filter-btn:hover {
+  background: var(--dsw-alias-fill-l3, #38383e);
+  color: var(--dsw-alias-label-primary, #ffffff);
+}
+
+.dsh-ms-filter-btn.active {
+  background: var(--dsw-accent-primary, #4a90e2);
+  color: #ffffff;
+  border-color: var(--dsw-accent-primary, #4a90e2);
+  font-weight: 600;
+}
+
+.dsh-ms-layout-select {
+  background: var(--dsw-alias-fill-l2, #2c2c30);
+  border: 1px solid var(--dsw-alias-border-l1, #3e3e42);
+  color: var(--dsw-alias-label-primary, #ffffff);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.dsh-ms-badge-count {
+  background: rgba(255, 255, 255, 0.15);
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+}
+
+/* Grid & Layouts */
+.dsh-ms-content-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.dsh-ms-grid {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+}
+
+.dsh-ms-grid-auto {
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-content: start;
+}
+
+.dsh-ms-grid-2-split {
+  grid-template-columns: repeat(2, 1fr);
+  align-content: stretch;
+}
+
+.dsh-ms-grid-3-split {
+  grid-template-columns: repeat(3, 1fr);
+  align-content: stretch;
+}
+
+.dsh-ms-grid-4-split {
+  grid-template-columns: repeat(4, 1fr);
+  align-content: stretch;
+}
+
+.dsh-ms-grid-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Session Card */
+.dsh-ms-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--dsw-alias-fill-l1, #232326);
+  border: 1px solid var(--dsw-alias-border-l2, #333338);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--dsw-shadow-lv1, 0 2px 8px rgba(0, 0, 0, 0.3));
+  transition: all 0.2s ease;
+  min-height: 220px;
+}
+
+.dsh-ms-card:hover {
+  border-color: var(--dsw-alias-border-l1, #4f4f56);
+  box-shadow: var(--dsw-shadow-lv2, 0 4px 16px rgba(0, 0, 0, 0.45));
+}
+
+.dsh-ms-card.is-current {
+  border-color: var(--dsw-accent-primary, #4a90e2);
+  box-shadow: 0 0 0 1px var(--dsw-accent-primary, #4a90e2);
+}
+
+.dsh-ms-card.is-pinned {
+  border-left: 4px solid var(--dsw-accent-primary, #4a90e2);
+}
+
+.dsh-ms-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--dsw-alias-fill-l2, #2a2a2e);
+  border-bottom: 1px solid var(--dsw-alias-border-l2, #36363b);
+  gap: 8px;
+}
+
+.dsh-ms-card-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.dsh-ms-card-header-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dsh-ms-status-indicator {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dsh-ms-status-running {
+  background: #10b981;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+  animation: dsh-ms-pulse 2s infinite;
+}
+
+.dsh-ms-status-action {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+  animation: dsh-ms-pulse 1.5s infinite;
+}
+
+.dsh-ms-status-completed {
+  background: #3b82f6;
+}
+
+.dsh-ms-status-idle {
+  background: #6b7280;
+}
+
+@keyframes dsh-ms-pulse {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.15); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.dsh-ms-card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, #ffffff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dsh-ms-preset-tag {
+  background: var(--dsw-alias-fill-l3, #38383f);
+  color: var(--dsw-alias-label-secondary, #cccccc);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  text-transform: uppercase;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.dsh-ms-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--dsw-alias-label-secondary, #aaaaaa);
+  padding: 4px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dsh-ms-icon-btn:hover {
+  background: var(--dsw-alias-fill-l3, #3c3c42);
+  color: var(--dsw-alias-label-primary, #ffffff);
+}
+
+.dsh-ms-card-body {
+  padding: 14px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--dsw-alias-label-secondary, #b8b8be);
+}
+
+.dsh-ms-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.dsh-ms-meta-label {
+  color: var(--dsw-alias-label-tertiary, #888890);
+  min-width: 60px;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.dsh-ms-code-badge {
+  background: var(--dsw-alias-fill-l2, #29292d);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 11px;
+  color: var(--dsw-alias-label-primary, #e2e2e8);
+}
+
+.dsh-ms-alert-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.dsh-ms-alert-approval {
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+}
+
+.dsh-ms-alert-jobs {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  color: #60a5fa;
+}
+
+.dsh-ms-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--dsw-alias-fill-l2, #27272b);
+  border-top: 1px solid var(--dsw-alias-border-l2, #333338);
+  gap: 8px;
+}
+
+.dsh-ms-open-btn {
+  background: var(--dsw-accent-primary, #4a90e2);
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dsh-ms-open-btn:hover {
+  opacity: 0.9;
+}
+
+.dsh-ms-time-label {
+  font-size: 11px;
+  color: var(--dsw-alias-label-tertiary, #7e7e86);
+}
+
+/* Empty State */
+.dsh-ms-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--dsw-alias-label-secondary, #9999a0);
+  gap: 12px;
+}
+
+.dsh-ms-empty-icon {
+  font-size: 40px;
+  opacity: 0.7;
+}
+
+.dsh-ms-empty-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary, #ffffff);
+}
+`;
+
+/**
+ * Inject the styles into document head if not already present
+ */
+export function ensureMultiSessionStyles(): void {
+  if (typeof document === 'undefined') return;
+  const STYLE_ID = 'dsh-multi-session-plugin-styles';
+  if (document.getElementById(STYLE_ID)) return;
+
+  const styleEl = document.createElement('style');
+  styleEl.id = STYLE_ID;
+  styleEl.textContent = MULTI_SESSION_STYLES;
+  document.head.appendChild(styleEl);
+}
