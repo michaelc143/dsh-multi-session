@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import type { SessionSummary, SessionListState, FilterStatus, LayoutMode, SessionId } from '../types.js';
 import { ensureMultiSessionStyles } from '../styles.js';
+import { MultiChatSplitView } from './MultiChatSplitView.js';
 import { Toolbar } from './Toolbar.js';
 import { SessionCard } from './SessionCard.js';
 
@@ -10,6 +11,8 @@ export interface MultiSessionViewProps {
   sessionsService?: any;
   onOpenSession?: (id: SessionId) => void;
 }
+
+export type ViewMode = 'split-chat' | 'overview-grid';
 
 export function MultiSessionView({
   sessionId,
@@ -24,7 +27,7 @@ export function MultiSessionView({
 
   // Retrieve session state with selector function
   const sessionListFromHook = useSessions ? useSessions((s) => s) : undefined;
-  
+
   // Fallback / direct subscription to sessions service
   const [directListState, setDirectListState] = useState<SessionListState>(() => {
     return sessionsService?.list?.get?.() || { ids: [], byId: {}, current: sessionId };
@@ -42,6 +45,10 @@ export function MultiSessionView({
 
   const sessionListState: SessionListState = sessionListFromHook || directListState || { ids: [], byId: {}, current: sessionId };
 
+  // View mode: default to active side-by-side chats!
+  const [viewMode, setViewMode] = useState<ViewMode>('split-chat');
+
+  // Overview Grid State
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<FilterStatus>('all');
   const [layoutMode, setLayoutMode] = useState<LayoutMode>('2-split');
@@ -54,7 +61,6 @@ export function MultiSessionView({
     }
   });
 
-  // Save pinned IDs to localStorage
   useEffect(() => {
     try {
       localStorage.setItem('dsh-multi-session-pinned', JSON.stringify(pinnedIds));
@@ -76,7 +82,7 @@ export function MultiSessionView({
     return Object.values(byId).filter((s) => !s.blank);
   }, [sessionListState.byId]);
 
-  // Compute status counts for toolbar
+  // Compute status counts
   const counts = useMemo(() => {
     let running = 0;
     let actionNeeded = 0;
@@ -96,16 +102,14 @@ export function MultiSessionView({
     };
   }, [allSessions]);
 
-  // Filter and sort sessions
+  // Filter and sort sessions for overview mode
   const filteredSessions = useMemo(() => {
     return allSessions
       .filter((s) => {
-        // Status filter
         if (activeFilter === 'running' && !s.running) return false;
         if (activeFilter === 'action-needed' && !s.pendingInteraction) return false;
         if (activeFilter === 'completed' && !s.completed) return false;
 
-        // Search query
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchTitle = (s.displayTitle || '').toLowerCase().includes(q);
@@ -130,45 +134,73 @@ export function MultiSessionView({
 
   return (
     <div className="dsh-multi-session-root">
-      <Toolbar
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        activeFilter={activeFilter}
-        onFilterChange={setActiveFilter}
-        layoutMode={layoutMode}
-        onLayoutChange={setLayoutMode}
-        counts={counts}
-        pinnedCount={pinnedIds.length}
-        onClearPinned={clearPinned}
-      />
-
-      <div className="dsh-ms-content-area">
-        {filteredSessions.length === 0 ? (
-          <div className="dsh-ms-empty-state">
-            <span className="dsh-ms-empty-icon">📂</span>
-            <span className="dsh-ms-empty-title">No sessions found</span>
-            <p>
-              {searchQuery || activeFilter !== 'all'
-                ? 'Try adjusting your search query or filter to see more sessions.'
-                : 'Start a new session from the sidebar to view them here side by side.'}
-            </p>
-          </div>
-        ) : (
-          <div className={gridClass}>
-            {filteredSessions.map((session) => (
-              <SessionCard
-                key={session.id}
-                session={session}
-                jobs={sessionListState.jobsBySession?.[session.id]}
-                isCurrent={session.id === sessionListState.current}
-                isPinned={pinnedIds.includes(session.id)}
-                onTogglePin={() => togglePin(session.id)}
-                onOpen={() => onOpenSession?.(session.id)}
-              />
-            ))}
-          </div>
-        )}
+      {/* Top Mode Bar */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '6px 14px', background: 'var(--dsw-alias-fill-l1, #252528)', borderBottom: '1px solid var(--dsw-alias-border-l2, #333338)', flexShrink: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            className={`dsh-ms-filter-btn ${viewMode === 'split-chat' ? 'active' : ''}`}
+            onClick={() => setViewMode('split-chat')}
+            style={{ fontWeight: 600 }}
+          >
+            🪟 Side-by-Side Active Chats
+          </button>
+          <button
+            type="button"
+            className={`dsh-ms-filter-btn ${viewMode === 'overview-grid' ? 'active' : ''}`}
+            onClick={() => setViewMode('overview-grid')}
+          >
+            📊 Sessions Overview ({allSessions.length})
+          </button>
+        </div>
       </div>
+
+      {/* Main Body */}
+      {viewMode === 'split-chat' ? (
+        <MultiChatSplitView
+          currentSessionId={sessionId || sessionListState.current}
+          allSessions={allSessions}
+          sessionsService={sessionsService}
+        />
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, height: '100%', overflow: 'hidden' }}>
+          <Toolbar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            activeFilter={activeFilter}
+            onFilterChange={setActiveFilter}
+            layoutMode={layoutMode}
+            onLayoutChange={setLayoutMode}
+            counts={counts}
+            pinnedCount={pinnedIds.length}
+            onClearPinned={clearPinned}
+          />
+
+          <div className="dsh-ms-content-area">
+            {filteredSessions.length === 0 ? (
+              <div className="dsh-ms-empty-state">
+                <span className="dsh-ms-empty-icon">📂</span>
+                <span className="dsh-ms-empty-title">No sessions found</span>
+                <p>Try adjusting your search query or filter to see more sessions.</p>
+              </div>
+            ) : (
+              <div className={gridClass}>
+                {filteredSessions.map((session) => (
+                  <SessionCard
+                    key={session.id}
+                    session={session}
+                    jobs={sessionListState.jobsBySession?.[session.id]}
+                    isCurrent={session.id === sessionListState.current}
+                    isPinned={pinnedIds.includes(session.id)}
+                    onTogglePin={() => togglePin(session.id)}
+                    onOpen={() => onOpenSession?.(session.id)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
