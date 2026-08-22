@@ -1,0 +1,5 @@
+# Multi-Session Side-by-Side View plugin patch layer
+# Applied after the base web-app bundle, before the profile's cordis.patch.yml
+
+- id: multi-session
+  name: '@local/dsh-multi-session'
