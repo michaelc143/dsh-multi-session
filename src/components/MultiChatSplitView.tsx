@@ -8,27 +8,49 @@ export interface MultiChatSplitViewProps {
   sessionsService: any;
 }
 
+function getDefaultPaneSessionIds(
+  currentSessionId: SessionId | undefined,
+  allSessions: SessionSummary[],
+): (SessionId | undefined)[] {
+  const validSessions = allSessions.filter((s) => !s.blank);
+  const validIds = new Set(validSessions.map((s) => s.id));
+  const first = currentSessionId && validIds.has(currentSessionId)
+    ? currentSessionId
+    : validSessions[0]?.id;
+  const second = validSessions.find((s) => s.id !== first)?.id;
+
+  return [first, second];
+}
+
 export function MultiChatSplitView({
   currentSessionId,
   allSessions,
   sessionsService,
 }: MultiChatSplitViewProps): React.JSX.Element {
   // Array of session IDs assigned to each split pane (default: 2 panes)
-  const [paneSessionIds, setPaneSessionIds] = useState<(SessionId | undefined)[]>(() => {
-    const validSessions = allSessions.filter((s) => !s.blank);
-    const first = currentSessionId || validSessions[0]?.id;
-    const second = validSessions.find((s) => s.id !== first)?.id || validSessions[1]?.id;
-    return [first, second];
-  });
+  const [paneSessionIds, setPaneSessionIds] = useState<(SessionId | undefined)[]>(() =>
+    getDefaultPaneSessionIds(currentSessionId, allSessions),
+  );
 
-  // If currentSessionId changed and pane 0 was empty, initialize it
+  // Sessions can arrive after the slot first mounts. Fill empty/invalid panes
+  // without replacing a session the user has already selected.
   useEffect(() => {
-    if (paneSessionIds.length === 0 || (paneSessionIds[0] === undefined && currentSessionId)) {
-      const validSessions = allSessions.filter((s) => !s.blank);
-      const first = currentSessionId || validSessions[0]?.id;
-      const second = validSessions.find((s) => s.id !== first)?.id || validSessions[1]?.id;
-      setPaneSessionIds([first, second]);
-    }
+    const validIds = new Set(allSessions.filter((s) => !s.blank).map((s) => s.id));
+    if (validIds.size === 0) return;
+
+    setPaneSessionIds((prev) => {
+      const next = [...prev];
+      const first = currentSessionId && validIds.has(currentSessionId)
+        ? currentSessionId
+        : allSessions.find((s) => !s.blank)?.id;
+
+      if (next.length === 0) return getDefaultPaneSessionIds(currentSessionId, allSessions);
+      if (!next[0] || !validIds.has(next[0])) next[0] = first;
+      if (next.length > 1 && (!next[1] || !validIds.has(next[1]) || next[1] === next[0])) {
+        next[1] = allSessions.find((s) => !s.blank && s.id !== next[0])?.id;
+      }
+      return next;
+    });
   }, [currentSessionId, allSessions]);
 
   const handleSelectSession = (paneIdx: number, newId: SessionId) => {
@@ -43,7 +65,8 @@ export function MultiChatSplitView({
     if (paneSessionIds.length >= 4) return;
     const validSessions = allSessions.filter((s) => !s.blank);
     const unused = validSessions.find((s) => !paneSessionIds.includes(s.id))?.id;
-    setPaneSessionIds((prev) => [...prev, unused || validSessions[0]?.id]);
+    if (!unused) return;
+    setPaneSessionIds((prev) => [...prev, unused]);
   };
 
   const handleClosePane = (paneIdx: number) => {
@@ -75,7 +98,15 @@ export function MultiChatSplitView({
       </div>
 
       {/* Side-by-Side Split Panes */}
-      <div className="dsh-split-container">
+      <div
+        className="dsh-split-container"
+        style={{
+          // Keep pane geometry explicit so host flex/grid rules cannot make
+          // the children collapse into one full-width pane.
+          gridTemplateColumns: `repeat(${paneSessionIds.length}, minmax(0, 1fr))`,
+          gridTemplateRows: 'minmax(0, 1fr)',
+        }}
+      >
         {paneSessionIds.map((sid, idx) => (
           <ActiveChatPane
             key={idx}

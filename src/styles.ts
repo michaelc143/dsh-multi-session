@@ -380,9 +380,11 @@ export const MULTI_SESSION_STYLES = `
    Active Split Chat Pane Styles (Side-by-Side Dual Chat)
    ========================================================================= */
 .dsh-split-container {
-  display: flex;
-  flex: 1;
-  height: 100%;
+  display: grid !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 0;
   width: 100%;
   gap: 12px;
   padding: 12px;
@@ -393,9 +395,12 @@ export const MULTI_SESSION_STYLES = `
 .dsh-split-pane {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  width: 100%;
+  max-width: none;
   min-width: 0;
-  height: 100%;
+  min-height: 0;
+  height: auto;
+  box-sizing: border-box;
   background: var(--dsw-alias-fill-l1, #222225);
   border: 1px solid var(--dsw-alias-border-l2, #333338);
   border-radius: 10px;
