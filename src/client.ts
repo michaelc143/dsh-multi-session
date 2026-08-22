@@ -32,6 +32,7 @@ export function apply(ctx: Context): void {
         return React.createElement(MultiSessionView, {
           sessionId: props.sessionId,
           useSessions: props.useSessions,
+          sessionsService: sessions,
           onOpenSession: (targetSessionId: string) => {
             try {
               if (sessions && typeof sessions.open === 'function') {

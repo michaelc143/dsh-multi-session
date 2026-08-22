@@ -6,13 +6,15 @@ import { SessionCard } from './SessionCard.js';
 
 export interface MultiSessionViewProps {
   sessionId?: SessionId;
-  useSessions?: () => SessionListState;
+  useSessions?: <T = SessionListState>(selector?: (state: SessionListState) => T) => T;
+  sessionsService?: any;
   onOpenSession?: (id: SessionId) => void;
 }
 
 export function MultiSessionView({
   sessionId,
   useSessions,
+  sessionsService,
   onOpenSession,
 }: MultiSessionViewProps): React.JSX.Element {
   // Ensure styles are mounted
@@ -20,8 +22,25 @@ export function MultiSessionView({
     ensureMultiSessionStyles();
   }, []);
 
-  // Retrieve session state if hook is provided, else fallback to empty
-  const sessionListState: SessionListState = useSessions ? useSessions() : { ids: [], byId: {}, current: sessionId };
+  // Retrieve session state with selector function
+  const sessionListFromHook = useSessions ? useSessions((s) => s) : undefined;
+  
+  // Fallback / direct subscription to sessions service
+  const [directListState, setDirectListState] = useState<SessionListState>(() => {
+    return sessionsService?.list?.get?.() || { ids: [], byId: {}, current: sessionId };
+  });
+
+  useEffect(() => {
+    if (!sessionsService?.list?.subscribe) return;
+    const unsub = sessionsService.list.subscribe(() => {
+      setDirectListState(sessionsService.list.get());
+    });
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, [sessionsService]);
+
+  const sessionListState: SessionListState = sessionListFromHook || directListState || { ids: [], byId: {}, current: sessionId };
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activeFilter, setActiveFilter] = useState<FilterStatus>('all');

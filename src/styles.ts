@@ -8,6 +8,9 @@ export const MULTI_SESSION_STYLES = `
   flex-direction: column;
   height: 100%;
   width: 100%;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
   box-sizing: border-box;
   background: var(--dsw-alias-fill-base, #1e1e20);
   color: var(--dsw-alias-label-primary, #ffffff);
